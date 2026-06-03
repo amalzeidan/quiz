@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Head Anatomy Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Source+Serif+4:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Source Serif 4', serif;
+    background: #0f0e17;
+    color: #fffffe;
+    min-height: 100vh;
+    padding: 32px 16px 60px;
+  }
+
+  .container {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: #ff8906;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    font-size: 0.85rem;
+    color: #a7a9be;
+    font-style: italic;
+  }
+
+  /* Scoreboard */
+  .scoreboard {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 12px 20px;
+    margin-bottom: 20px;
+    font-size: 0.8rem;
+    color: #a7a9be;
+  }
+  .score-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: #ff8906;
+    display: block;
+    margin-top: 2px;
+  }
+  .scoreboard-item { text-align: center; }
+  .streak-display { color: #ff8906; font-size: 1rem; min-width: 50px; text-align: center; }
+
+  /* Progress */
+  .progress-bar-wrap {
+    background: #1a1a2e;
+    border-radius: 99px;
+    height: 6px;
+    margin-bottom: 6px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ff8906, #f25f4c);
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+  .progress-label {
+    font-size: 0.72rem;
+    color: #a7a9be;
+    text-align: right;
+    margin-bottom: 20px;
+  }
+
+  /* Card */
+  .card {
+    background: #1a1a2e;
+    border-radius: 16px;
+    padding: 26px 24px 22px;
+    margin-bottom: 18px;
+    border: 1px solid #252538;
+  }
+
+  .q-number {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: #ff8906;
+    margin-bottom: 10px;
+  }
+
+  .question {
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: #fffffe;
+    margin-bottom: 20px;
+  }
+
+  /* Options */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .option-btn {
+    background: #0f0e17;
+    border: 1.5px solid #252538;
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: #fffffe;
+    font-family: 'Source Serif 4', serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    line-height: 1.45;
+  }
+  .option-btn:hover:not(:disabled) {
+    border-color: #ff8906;
+    background: #1e1b30;
+    transform: translateX(4px);
+  }
+  .option-btn.correct {
+    border-color: #2cb67d;
+    background: #0e2e22;
+    color: #2cb67d;
+  }
+  .option-btn.wrong {
+    border-color: #f25f4c;
+    background: #2e0e0e;
+    color: #f25f4c;
+  }
+  .option-btn.reveal-correct {
+    border-color: #2cb67d;
+    background: #0e2e22;
+    color: #2cb67d;
+    opacity: 0.65;
+  }
+  .option-btn:disabled { cursor: default; transform: none; }
+
+  /* Feedback */
+  .feedback {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    line-height: 1.55;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct-fb {
+    background: #0e2e22;
+    border-left: 3px solid #2cb67d;
+    color: #a8f0cb;
+  }
+  .feedback.wrong-fb {
+    background: #2e0e0e;
+    border-left: 3px solid #f25f4c;
+    color: #f9b4ad;
+  }
+
+  /* Nav */
+  .nav {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 4px;
+  }
+  .nav-btn {
+    background: #ff8906;
+    color: #0f0e17;
+    border: none;
+    border-radius: 10px;
+    padding: 13px 32px;
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    cursor: pointer;
+    font-weight: 700;
+    transition: background 0.2s, transform 0.15s;
+    display: none;
+  }
+  .nav-btn:hover { background: #e07a05; transform: scale(1.03); }
+  .nav-btn.visible { display: inline-block; }
+
+  /* Summary */
+  .summary {
+    display: none;
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .summary.show { display: block; }
+  .summary-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    color: #ff8906;
+    margin-bottom: 10px;
+  }
+  .summary-score {
+    font-size: 1.05rem;
+    color: #a7a9be;
+    margin-bottom: 22px;
+  }
+  .summary-score span {
+    color: #fffffe;
+    font-size: 1.6rem;
+    font-family: 'Playfair Display', serif;
+  }
+  .grade-badge {
+    display: inline-block;
+    padding: 12px 34px;
+    border-radius: 99px;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    margin-bottom: 30px;
+  }
+  .summary-breakdown {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 28px;
+    font-size: 0.85rem;
+    color: #a7a9be;
+    display: flex;
+    justify-content: space-around;
+  }
+  .breakdown-item span {
+    display: block;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: #ff8906;
+    margin-bottom: 2px;
+  }
+  .restart-btn {
+    background: #ff8906;
+    color: #0f0e17;
+    border: none;
+    border-radius: 10px;
+    padding: 14px 40px;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    cursor: pointer;
+    font-weight: 700;
+    transition: background 0.2s;
+  }
+  .restart-btn:hover { background: #e07a05; }
+
+  /* Responsive */
+  @media (max-width: 480px) {
+    h1 { font-size: 1.6rem; }
+    .card { padding: 20px 16px 18px; }
+    .question { font-size: 0.97rem; }
+    .option-btn { font-size: 0.85rem; }
+    .scoreboard { padding: 10px 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>Head Anatomy Quiz</h1>
+    <p class="subtitle">Active recall — 25 questions from your notes</p>
+  </header>
+
+  <div id="quiz-container">
+    <div class="scoreboard">
+      <div class="scoreboard-item">Score<span class="score-val" id="score-display">0</span></div>
+      <div class="streak-display" id="streak-display"></div>
+      <div class="scoreboard-item">Accuracy<span class="score-val" id="acc-display">—</span></div>
+    </div>
+
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+    <div class="progress-label" id="progress-label">Question 1 of 25</div>
+
+    <div class="card" id="question-card">
+      <div class="q-number" id="q-number">Question 1</div>
+      <div class="question" id="question-text"></div>
+      <div class="options" id="options-container"></div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+
+    <div class="nav">
+      <button class="nav-btn" id="next-btn" onclick="nextQuestion()">Next →</button>
+      <button class="nav-btn" id="finish-btn" onclick="showSummary()">Finish Quiz</button>
+    </div>
+  </div>
+
+  <div class="summary" id="summary">
+    <div class="summary-title">Quiz Complete!</div>
+    <div class="summary-score">You scored <span id="sum-score"></span> out of 25</div>
+    <div class="grade-badge" id="grade-badge"></div>
+    <div class="summary-breakdown">
+      <div class="breakdown-item"><span id="sum-correct">0</span>Correct</div>
+      <div class="breakdown-item"><span id="sum-wrong">0</span>Wrong</div>
+      <div class="breakdown-item"><span id="sum-acc">0%</span>Accuracy</div>
+    </div>
+    <button class="restart-btn" onclick="restartQuiz()">Restart Quiz</button>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+  {
+    q: "What are fontanels made up of?",
+    opts: ["Compact bone and cartilage", "Soft cartilage, meninges, and skin", "Fibrous connective tissue only", "Dense periosteum and dura"],
+    ans: 1,
+    exp: "Fontanels are junction points between skull bones made up of soft cartilage, meninges, and skin. They allow the skull to deform during birth and close at 1–1.5 years."
+  },
+  {
+    q: "A sunken fontanel in an infant most likely indicates:",
+    opts: ["Meningitis", "Encephalitis", "Dehydration", "Intracranial hemorrhage"],
+    ans: 2,
+    exp: "A shrinking/sunken fontanel indicates dehydration. A swollen fontanel suggests meningitis or encephalitis due to increased intracranial pressure."
+  },
+  {
+    q: "The Pterion is the junction between which four bones?",
+    opts: ["Frontal, parietal, temporal, occipital", "Parietal, frontal, temporal, sphenoid", "Frontal, temporal, sphenoid, zygomatic", "Parietal, occipital, temporal, sphenoid"],
+    ans: 1,
+    exp: "Pterion is the junction of parietal, frontal, temporal, and sphenoid bones. It is H-shaped and clinically important because the middle meningeal artery passes under it — a lateral blow here can be lethal."
+  },
+  {
+    q: "Why is the Pterion considered the most dangerous skull junction to fracture?",
+    opts: ["It overlies the superior sagittal sinus", "It is adjacent to the foramen magnum", "The middle meningeal artery runs underneath it", "The optic nerve is directly below it"],
+    ans: 2,
+    exp: "The middle meningeal artery passes just below the Pterion. Fracture here can rupture this artery causing an epidural hematoma — a potentially fatal emergency."
+  },
+  {
+    q: "The Bregma is the junction between which structures?",
+    opts: ["Temporal and parietal bones", "Parietal bones and frontal bone", "Frontal bone and sphenoid", "Occipital and parietal bones"],
+    ans: 1,
+    exp: "Bregma = junction between the two parietal bones and the frontal bone (where coronal and sagittal sutures meet). Important: Bregma is NOT the highest point — the Vertex is."
+  },
+  {
+    q: "Which structure forms the floor of the orbit?",
+    opts: ["Frontal bone", "Sphenoid bone", "Zygomatic and maxilla", "Temporal bone"],
+    ans: 2,
+    exp: "The orbit: Floor = zygomatic + maxilla; Roof = frontal; Depth = sphenoid; Lateral = zygomatic."
+  },
+  {
+    q: "The Superior Orbital Fissure (SOF) transmits all of the following EXCEPT:",
+    opts: ["CN III (oculomotor)", "CN V1 (ophthalmic)", "CN II (optic nerve)", "CN VI (abducens)"],
+    ans: 2,
+    exp: "The optic nerve (CN II) passes through the optic canal, NOT the SOF. The SOF transmits CN III, IV, V1, VI, ophthalmic veins, and sympathetic fibers."
+  },
+  {
+    q: "Which nerve passes through the Foramen Rotundum?",
+    opts: ["CN V1 — Ophthalmic", "CN V2 — Maxillary", "CN V3 — Mandibular", "CN VII — Facial"],
+    ans: 1,
+    exp: "Foramen Rotundum → Maxillary nerve (CN V2). Remember: Round → V2. Foramen Ovale → V3. SOF → V1."
+  },
+  {
+    q: "The Foramen Spinosum is most important clinically because it transmits the:",
+    opts: ["Optic nerve", "Internal carotid artery", "Middle meningeal artery", "Hypoglossal nerve"],
+    ans: 2,
+    exp: "Foramen Spinosum transmits the middle meningeal artery (and vein + meningeal branch of CN V3). Rupture = epidural hematoma."
+  },
+  {
+    q: "Foramen Magnum is the largest foramen. What does it NOT transmit?",
+    opts: ["Medulla and meninges", "Vertebral arteries", "CN XI (spinal accessory)", "CN XII (hypoglossal nerve)"],
+    ans: 3,
+    exp: "CN XII (hypoglossal) passes through the Hypoglossal Canal at the sides of foramen magnum — not through it. Foramen Magnum transmits: medulla, meninges, vertebral arteries, CN XI, dural veins, spinal arteries."
+  },
+  {
+    q: "Which cranial fossa contains CN VII and CN VIII passing through the internal acoustic meatus?",
+    opts: ["Anterior cranial fossa", "Middle cranial fossa", "Posterior cranial fossa", "Infratemporal fossa"],
+    ans: 2,
+    exp: "Posterior cranial fossa contains the internal acoustic meatus (CN VII + VIII). The posterior fossa also contains CN IX, X, XI, XII foramina."
+  },
+  {
+    q: "The only REAL space between the meninges is:",
+    opts: ["Epidural space", "Subdural space", "Subarachnoid space", "Extradural space"],
+    ans: 2,
+    exp: "The subarachnoid space is the only real space — it contains CSF and vessels. Subdural and extradural spaces are hypothetical potential spaces that only open pathologically."
+  },
+  {
+    q: "An epidural hematoma classically presents with:",
+    opts: ["Slow venous bleeding between dura and arachnoid in the elderly", "Arterial bleed between skull and dura with a lucid interval of 4–6 hours", "Bleeding within brain parenchyma after dehydration", "Bilateral collection developing over weeks"],
+    ans: 1,
+    exp: "Epidural hematoma: arterial bleed (usually middle meningeal artery) between skull and dura → biconvex hematoma. Classic: trauma → unconscious → wake up fine → 4–6h lucid → deterioration. Mainly young people."
+  },
+  {
+    q: "In a worsening epidural hematoma, the FIRST sign of herniation is unilateral non-reactive mydriasis due to compression of:",
+    opts: ["CN II", "CN III parasympathetic fibers", "CN VI", "CN IV"],
+    ans: 1,
+    exp: "CN III carries parasympathetic fibers (pupil constriction). Compression → only sympathetics remain → unilateral dilated non-reactive pupil. Bilateral non-reactive mydriasis = brain death."
+  },
+  {
+    q: "A subdural hematoma differs from epidural mainly in that it:",
+    opts: ["Is arterial and fast-developing", "Produces a biconvex shape on imaging", "Is venous, slow, mainly in the elderly, and takes weeks to develop", "Causes immediate coma on impact"],
+    ans: 2,
+    exp: "Subdural hematoma: brain atrophy → bridging veins tear slowly → blood between dura and arachnoid (falx-shaped). Takes weeks, mainly elderly. Signs: behavioral change, confusion, imbalance."
+  },
+  {
+    q: "The pia mater is described as:",
+    opts: ["Loosely attached to the brain surface", "Firmly attached to the brain surface", "The outermost meningeal layer", "Fused to the inner skull table"],
+    ans: 1,
+    exp: "Pia mater is firmly adherent to the brain surface. Arachnoid has spaces for CSF and vessels. The periosteal layer of dura is firmly attached to the skull."
+  },
+  {
+    q: "The internal carotid artery enters the cavernous sinus in a curved path. The main reason for this curvature is:",
+    opts: ["To increase blood pressure to the brain", "To regulate pressure and provide cooling", "To allow anastomosis with the ophthalmic artery", "To pass safely through the foramen lacerum"],
+    ans: 1,
+    exp: "The ICA curves inside the cavernous sinus to regulate pressure (dampening pulsations) and for cooling. CN III, IV, V1, V2, and VI pass inside/through the walls of the cavernous sinus."
+  },
+  {
+    q: "The sella turcica ('Turkish chair') houses which structure?",
+    opts: ["The thalamus", "The pineal gland", "The pituitary gland (hypophysis)", "The hypothalamus"],
+    ans: 2,
+    exp: "Sella turcica = pituitary fossa. On each side lies the cavernous sinus. The sellar diaphragm covers it with one pore for the pituitary stalk (infundibulum)."
+  },
+  {
+    q: "The falx cerebri separates the hemispheres. Its roof contains the ___ sinus and its floor contains the ___ sinus.",
+    opts: ["Inferior sagittal; Superior sagittal", "Superior sagittal; Inferior sagittal", "Straight; Transverse", "Sigmoid; Straight"],
+    ans: 1,
+    exp: "Falx cerebri: Roof = Superior sagittal sinus; Floor = Inferior sagittal sinus + Straight sinus. Directly below the falx cerebri is the corpus callosum."
+  },
+  {
+    q: "The tentorium cerebelli separates the cerebellum from the cerebrum and contains a hole called the tentorial notch. When ICP rises and the brain herniates, engagement occurs at:",
+    opts: ["The foramen magnum only", "The edges of the tentorium (tentorial notch)", "The foramen ovale", "The sigmoid sinus"],
+    ans: 1,
+    exp: "When the brain is squeezed by increased ICP, engagement/herniation happens at the EDGES of the tentorium (tentorial notch), not at the foramen magnum — a key clinical distinction."
+  },
+  {
+    q: "CSF is produced in the choroid plexus and absorbed in the:",
+    opts: ["Dural sinuses via foramen of Magendie directly", "Arachnoid villi draining into venous sinuses", "Ependymal canal directly", "Subarachnoid space via foramina of Luschka only"],
+    ans: 1,
+    exp: "CSF is made in the choroid plexus (floor of lateral ventricles + roof of 4th ventricle) and absorbed into arachnoid villi that drain into venous sinuses. Foramina of Luschka and Magendie connect cerebral to spinal CSF."
+  },
+  {
+    q: "The Circle of Willis connects basilar circulation to carotid circulation via the:",
+    opts: ["Anterior communicating artery", "Middle cerebral artery", "Posterior communicating artery", "Superior cerebellar artery"],
+    ans: 2,
+    exp: "The posterior communicating artery connects basilar (vertebral) circulation to carotid circulation — very important for collateral flow in strokes."
+  },
+  {
+    q: "The basilar artery is formed by the union of:",
+    opts: ["Two internal carotid arteries", "Two vertebral arteries", "One vertebral and one carotid artery", "Anterior and posterior cerebral arteries"],
+    ans: 1,
+    exp: "Basilar artery = joining of 2 vertebral arteries. Its terminal branch is the posterior cerebral artery. It supplies the posterior fossa structures."
+  },
+  {
+    q: "The internal carotid artery gives rise to which cerebral arteries?",
+    opts: ["Posterior and middle cerebral", "Anterior and middle cerebral", "Posterior and anterior cerebral", "Basilar and anterior cerebral"],
+    ans: 1,
+    exp: "Internal carotid → anterior cerebral artery + middle cerebral artery. External carotid irrigates face and neck. Vertebral arteries → basilar → posterior cerebral supply the posterior brain."
+  },
+  {
+    q: "The cribriform foramina of the anterior cranial fossa transmit axons that form:",
+    opts: ["CN I — Olfactory nerves", "CN II — Optic nerve", "CN V1 branches", "CN VII fibers"],
+    ans: 0,
+    exp: "Cribriform foramina transmit axons of olfactory epithelium cells that form the olfactory nerves (CN I). Fracture here can shear these axons causing anosmia (loss of smell)."
+  }
+];
+
+let current = 0, score = 0, answered = 0, streak = 0, wrong = 0;
+
+function renderQuestion() {
+  const q = questions[current];
+  document.getElementById('q-number').textContent = `Question ${current + 1}`;
+  document.getElementById('question-text').textContent = q.q;
+
+  const container = document.getElementById('options-container');
+  container.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = `${['A','B','C','D'][i]}. ${opt}`;
+    btn.onclick = () => selectAnswer(i);
+    container.appendChild(btn);
+  });
+
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback';
+  fb.innerHTML = '';
+
+  document.getElementById('next-btn').classList.remove('visible');
+  document.getElementById('finish-btn').classList.remove('visible');
+
+  const pct = (current / questions.length) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = `Question ${current + 1} of ${questions.length}`;
+}
+
+function selectAnswer(chosen) {
+  const q = questions[current];
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach(b => b.disabled = true);
+
+  const correct = q.ans === chosen;
+  answered++;
+
+  if (correct) {
+    btns[chosen].classList.add('correct');
+    score++;
+    streak++;
+  } else {
+    btns[chosen].classList.add('wrong');
+    btns[q.ans].classList.add('reveal-correct');
+    streak = 0;
+    wrong++;
+  }
+
+  document.getElementById('score-display').textContent = score;
+  const acc = Math.round((score / answered) * 100);
+  document.getElementById('acc-display').textContent = acc + '%';
+  document.getElementById('streak-display').textContent = streak >= 2 ? `🔥 ×${streak}` : '';
+
+  const fb = document.getElementById('feedback');
+  fb.className = `feedback show ${correct ? 'correct-fb' : 'wrong-fb'}`;
+  fb.innerHTML = `<strong>${correct ? '✓ Correct!' : '✗ Not quite.'}</strong> ${q.exp}`;
+
+  if (current < questions.length - 1) {
+    document.getElementById('next-btn').classList.add('visible');
+  } else {
+    document.getElementById('finish-btn').classList.add('visible');
+  }
+}
+
+function nextQuestion() {
+  current++;
+  renderQuestion();
+}
+
+function showSummary() {
+  document.getElementById('quiz-container').style.display = 'none';
+  const sum = document.getElementById('summary');
+  sum.classList.add('show');
+
+  const pct = Math.round((score / questions.length) * 100);
+  document.getElementById('sum-score').textContent = `${score} / ${questions.length}`;
+  document.getElementById('sum-correct').textContent = score;
+  document.getElementById('sum-wrong').textContent = wrong;
+  document.getElementById('sum-acc').textContent = pct + '%';
+
+  let grade, color;
+  if (pct >= 90) { grade = '🏆 Excellent!'; color = '#2cb67d'; }
+  else if (pct >= 75) { grade = '👍 Good work!'; color = '#ff8906'; }
+  else if (pct >= 60) { grade = '📖 Keep reviewing'; color = '#f9b4ad'; }
+  else { grade = '🔁 More revision needed'; color = '#f25f4c'; }
+
+  const badge = document.getElementById('grade-badge');
+  badge.textContent = `${pct}% — ${grade}`;
+  badge.style.background = color + '22';
+  badge.style.color = color;
+  badge.style.border = `1.5px solid ${color}`;
+}
+
+function restartQuiz() {
+  current = 0; score = 0; answered = 0; streak = 0; wrong = 0;
+  document.getElementById('score-display').textContent = '0';
+  document.getElementById('acc-display').textContent = '—';
+  document.getElementById('streak-display').textContent = '';
+  document.getElementById('quiz-container').style.display = 'block';
+  document.getElementById('summary').classList.remove('show');
+  renderQuestion();
+}
+
+renderQuestion();
+</script>
+</body>
+</html>
